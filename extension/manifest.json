@@ -30,7 +30,9 @@
   "permissions": [
     "cookies",
     "storage",
-    "webRequest",
+    "webRequest"
+  ],
+  "optional_permissions": [
     "scripting"
   ],
   "optional_host_permissions": [

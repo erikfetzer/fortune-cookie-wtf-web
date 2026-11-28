@@ -14,7 +14,7 @@ Nothing leaves the browser. There is no server and no analytics.
 
 ## Permissions
 
-- `scripting`: injects one function into the user's own ad settings page, only when they tap Read Google's / Read Meta's
+- `scripting` (optional, requested when Google & Meta mode is turned on, removed when it's turned off): injects one function into the user's own ad settings page, only when they tap Read Google's / Read Meta's
 - `cookies`, `webRequest`, `storage`: read cookies, observe (never block or change) requests, keep per-tab counts in session storage
 - `<all_urls>` is **optional** and requested only when the user clicks "Open the jar"
 

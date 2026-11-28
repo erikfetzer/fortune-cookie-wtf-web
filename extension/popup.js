@@ -156,7 +156,14 @@
   }
 
   // Google & Meta mode. Off means a plain cookie viewer: the ad reader is hidden and refused.
+  const SCRIPTING = { permissions: ['scripting'] };
+
   async function setMode(on, fromUser) {
+    if (on && fromUser) {
+      // The browser asks for the extra permission only now, when the user turns the mode on.
+      const ok = await chrome.permissions.request(SCRIPTING).catch(() => false);
+      if (!ok) { $('modeSub').textContent = 'Off: your browser said no, so it stays a plain cookie viewer.'; return; }
+    }
     $('mode').setAttribute('aria-checked', String(on));
     $('adsBody').hidden = !on;
     $('modeSub').textContent = on ? 'On: also reads your Google and Meta ad profiles when you ask.' : 'Off: plain cookie viewer.';
@@ -167,13 +174,15 @@
       await chrome.storage.local.remove(['ads:google', 'ads:meta']);
       const origins = Object.values(self.AD_SOURCES).flatMap((s) => s.origins);
       await chrome.permissions.remove({ origins }).catch(() => {});
+      await chrome.permissions.remove(SCRIPTING).catch(() => {});
       loadAds();
     }
   }
 
   async function start() {
     const { mode } = await chrome.storage.local.get('mode').catch(() => ({}));
-    setMode(mode === 'plus', false);
+    // If the permission was taken away in browser settings, fall back to plain.
+    setMode(mode === 'plus' && (await chrome.permissions.contains(SCRIPTING)), false);
     const has = await chrome.permissions.contains(ALL);
     $('intro').hidden = has;
     $('main').hidden = !has;

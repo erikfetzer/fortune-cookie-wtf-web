@@ -84,7 +84,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg || msg.type !== 'readAds' || !self.AD_SOURCES[msg.source]) return;
   chrome.storage.local.get('mode').then(({ mode }) => {
-    if (mode !== 'plus') return reply({ error: 'Google & Meta mode is off.' });
+    if (mode !== 'plus' || !chrome.scripting) return reply({ error: 'Google & Meta mode is off.' });
     self.readAdProfile(msg.source).then(reply, (e) => reply({ error: String(e && e.message || e) }));
   });
   return true;

@@ -75,8 +75,8 @@ Observes (read-only, never blocks or modifies) the domains each tab contacts whi
 **storage**
 Keeps each tab's tracker counts in chrome.storage.session so the popup can show them (cleared when the browser closes). When the user reads their Google or Meta ad profile, that list is kept in chrome.storage.local until the user taps "Forget it." Nothing is synced or sent anywhere.
 
-**scripting**
-When the user taps "Read Google's" or "Read Meta's," the extension opens myadcenter.google.com or accountscenter.facebook.com/ad_preferences in a background tab, injects one function that copies the visible list of ad topics and advertisers, then closes the tab. It runs only on those two pages, only on that tap, and the result stays in the browser.
+**scripting (optional)**
+Declared in optional_permissions, so it is not requested at install. The popup requests it only when the user turns on "Google & Meta mode," and removes it when the user turns the mode off. When the user then taps "Read Google's" or "Read Meta's," the extension opens myadcenter.google.com or accountscenter.facebook.com/ad_preferences in a background tab, injects one function that copies the visible list of ad topics and advertisers, then closes the tab. It runs only on those two pages, only on that tap, and the result stays in the browser.
 
 **Host permission (optional `<all_urls>`)**
 Required by Chrome for the cookies and webRequest APIs to see cookies and requests across all sites, which is the extension's whole function. It's declared as an optional permission and requested only when the user taps "Open the jar" in the popup, after an in-popup explanation. For the ad profile reader, the popup requests only https://myadcenter.google.com/* or https://accountscenter.facebook.com/* when the user taps that button (unless all-sites access was already granted). No content scripts are declared; the only page read is the user's own ad settings page, on request.
@@ -128,4 +128,4 @@ Use the Chrome description above. Replace "Chrome's warning" with "Firefox's per
 
 ### Notes to reviewer
 
-No build step; the files in the zip are the source. Network: the extension makes no network requests of its own. webRequest is used only to observe request hostnames per tab (no blocking). Host access is optional and requested from the popup on first use. The scripting permission is used only when the user taps "Read Google's" or "Read Meta's": it injects one function into that ad settings page (opened in a background tab) to copy the visible list, then closes the tab. The list is stored in storage.local only. Test steps are the same as for Chrome above.
+No build step; the files in the zip are the source. Network: the extension makes no network requests of its own. webRequest is used only to observe request hostnames per tab (no blocking). Host access is optional and requested from the popup on first use. The scripting permission is optional: requested only when the user turns on Google & Meta mode and released when they turn it off. It is used only when the user taps "Read Google's" or "Read Meta's": it injects one function into that ad settings page (opened in a background tab) to copy the visible list, then closes the tab. The list is stored in storage.local only. Test steps are the same as for Chrome above.
