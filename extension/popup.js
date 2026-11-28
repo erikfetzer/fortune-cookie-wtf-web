@@ -110,10 +110,56 @@
     await showJar();
   }
 
+
+  const ROASTS = [
+    (x) => `Somebody paid money to show you an ad because of “${x}.”`,
+    (x) => `“${x}.” They're guessing, and they're guessing with confidence.`,
+    (x) => `You lingered near “${x}” for two seconds once. It's on your file now.`,
+    (x) => `If you've never cared about “${x},” congratulations, you're still a mystery to them.`
+  ];
+
+  function showAds(saved) {
+    const out = $('adsOut');
+    out.textContent = '';
+    const all = Object.values(saved).filter(Boolean).sort((a, b) => b.at - a.at);
+    for (const s of all) {
+      if (s.loggedOut) { out.append(el('p', 'muted', `You're not signed in to ${s.name} in this browser. Sign in, then try again.`)); continue; }
+      if (!s.items.length) { out.append(el('p', 'muted', `${s.name}'s page didn't list anything I could read. It may have changed its layout, or your ad personalization is off.`)); continue; }
+      out.append(el('p', 'roast', `${s.name} thinks you're into ${plural(s.items.length, 'thing')}.`));
+      const chips = el('div', 'chips');
+      for (const i of s.items.slice(0, 24)) chips.append(el('span', '', i));
+      if (s.items.length > 24) chips.append(el('span', '', `+${s.items.length - 24} more`));
+      out.append(chips);
+      const pick = s.items[Math.floor(Math.random() * s.items.length)];
+      out.append(el('p', 'roast', ROASTS[Math.floor(Math.random() * ROASTS.length)](pick)));
+    }
+  }
+
+  async function loadAds() {
+    const got = await chrome.storage.local.get(['ads:google', 'ads:meta']).catch(() => ({}));
+    showAds({ google: got['ads:google'], meta: got['ads:meta'] });
+  }
+
+  async function readAds(key, btn) {
+    const src = self.AD_SOURCES[key];
+    // Ask only for the one site we're about to read, unless the jar already has all sites.
+    const ok = (await chrome.permissions.contains(ALL)) || (await chrome.permissions.request({ origins: src.origins }).catch(() => false));
+    if (!ok) return;
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Reading…';
+    const res = await chrome.runtime.sendMessage({ type: 'readAds', source: key }).catch((e) => ({ error: String(e) }));
+    btn.disabled = false;
+    btn.textContent = label;
+    if (res && res.error) { $('adsOut').textContent = ''; $('adsOut').append(el('p', 'muted', `Couldn't read ${src.name}'s page: ${res.error}`)); return; }
+    loadAds();
+  }
+
   async function start() {
     const has = await chrome.permissions.contains(ALL);
     $('intro').hidden = has;
     $('main').hidden = !has;
+    loadAds();
     if (!has) return;
     await Promise.all([showPage(), showJar()]).catch((e) => { $('fortuneSub').textContent = String(e && e.message || e); });
   }
@@ -125,5 +171,8 @@
     try { if (await chrome.permissions.request(ALL)) start(); } catch (e) {}
   });
   $('clean').addEventListener('click', clean);
+  $('adsGoogle').addEventListener('click', (e) => readAds('google', e.currentTarget));
+  $('adsMeta').addEventListener('click', (e) => readAds('meta', e.currentTarget));
+  $('adsClear').addEventListener('click', async (e) => { e.preventDefault(); await chrome.storage.local.remove(['ads:google', 'ads:meta']); loadAds(); });
   start();
 })();

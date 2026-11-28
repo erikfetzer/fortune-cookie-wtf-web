@@ -5,7 +5,7 @@ Everything to paste into the Chrome Web Store and Firefox Add-ons (AMO) forms. B
 | | |
 |---|---|
 | Name | Cookie Jar by fortunecookie.wtf |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Homepage | https://fortunecookie.wtf |
 | Privacy policy | https://fortunecookie.wtf/privacy#cookie-jar |
 | Support | https://github.com/erikfetzer/fortune-cookie-wtf-web/issues |
@@ -35,7 +35,7 @@ Screenshots use a local test page (`news.example.com`) and seeded cookies, not a
 
 ### Summary (132 characters max; this is the manifest description)
 
-See every company that left a cookie in your browser, and who's watching on the page you're on. Nothing leaves your computer.
+See who left cookies in your browser, who's watching this page, and what Google and Meta think you like. Nothing leaves your device.
 
 ### Description
 
@@ -46,6 +46,9 @@ A number on the toolbar shows how many tracking companies loaded with the page y
 
 YOUR WHOLE COOKIE JAR
 See every cookie in your browser, how many companies are behind them, and which one plans to stick around the longest.
+
+WHAT THEY THINK YOU LIKE
+If you're signed in to Google or Meta, one tap reads the ad profile they show you (Google's My Ad Center topics and brands, Meta's ad preferences) and lists it in the popup, with a little commentary. The page opens in a background tab, Cookie Jar copies the list and closes the tab. The list is saved only in your browser, and "Forget it" erases it.
 
 THROW OUT THE TRACKER COOKIES
 One tap (and a second to confirm) clears cookies from known tracking companies. It skips sites you sign into, so you stay logged in. Fair warning: they come back the next time you browse. They always come back.
@@ -59,7 +62,7 @@ Made by fortunecookie.wtf, the site that tells your fortune using only what your
 
 ### Single purpose
 
-Shows the user which tracking companies have set cookies in their browser and which load on the current page, and lets the user delete tracker cookies on request.
+Shows the user what the ad-tracking industry knows about them: which tracking companies have set cookies in their browser, which load on the current page, and the ad interests Google and Meta show the user in their own ad settings pages. Lets the user delete tracker cookies on request.
 
 ### Permission justifications
 
@@ -70,10 +73,13 @@ Lists the browser's cookies to group them by the company that set them, and dele
 Observes (read-only, never blocks or modifies) the domains each tab contacts while a page loads, so the extension can count the tracking companies on that page and show the number on the toolbar badge.
 
 **storage**
-Keeps each tab's tracker counts in chrome.storage.session so the popup can show them. Session storage is cleared when the browser closes. Nothing is synced or sent anywhere.
+Keeps each tab's tracker counts in chrome.storage.session so the popup can show them (cleared when the browser closes). When the user reads their Google or Meta ad profile, that list is kept in chrome.storage.local until the user taps "Forget it." Nothing is synced or sent anywhere.
+
+**scripting**
+When the user taps "Read Google's" or "Read Meta's," the extension opens myadcenter.google.com or accountscenter.facebook.com/ad_preferences in a background tab, injects one function that copies the visible list of ad topics and advertisers, then closes the tab. It runs only on those two pages, only on that tap, and the result stays in the browser.
 
 **Host permission (optional `<all_urls>`)**
-Required by Chrome for the cookies and webRequest APIs to see cookies and requests across all sites, which is the extension's whole function. It's declared as an optional permission and requested only when the user taps "Open the jar" in the popup, after an in-popup explanation. The extension injects no content scripts and reads no page content.
+Required by Chrome for the cookies and webRequest APIs to see cookies and requests across all sites, which is the extension's whole function. It's declared as an optional permission and requested only when the user taps "Open the jar" in the popup, after an in-popup explanation. For the ad profile reader, the popup requests only https://myadcenter.google.com/* or https://accountscenter.facebook.com/* when the user taps that button (unless all-sites access was already granted). No content scripts are declared; the only page read is the user's own ad settings page, on request.
 
 ### Remote code
 
@@ -100,13 +106,13 @@ Certify all three:
 3. The toolbar badge shows the number of tracking companies; the popup lists them.
 4. "Your whole cookie jar" summarizes all cookies. **Throw out tracker cookies** asks for a second tap, then removes only tracker cookies.
 
-No account or login is needed.
+No account or login is needed for the above. To test the ad profile reader, sign in to a Google or Facebook account in the browser, then tap **Read Google's** or **Read Meta's** in the popup and allow access to that one site. A background tab opens and closes, and the list appears in the popup.
 
 ---
 
 ## Firefox Add-ons (AMO)
 
-Upload `dist/cookie-jar-1.0.0-firefox.zip`. The code isn't minified or bundled, so no separate source upload is needed.
+Upload `dist/cookie-jar-1.1.0-firefox.zip`. The code isn't minified or bundled, so no separate source upload is needed.
 
 **Categories:** Privacy & Security
 **License:** MIT License
@@ -114,7 +120,7 @@ Upload `dist/cookie-jar-1.0.0-firefox.zip`. The code isn't minified or bundled, 
 
 ### Summary (250 characters max)
 
-See every company that left a cookie in your browser and who's tracking you on the page you're on. Clear tracker cookies in one tap without getting logged out. No account, no server: nothing leaves your computer.
+See every company that left a cookie in your browser and who's tracking you on the page you're on. See what Google and Meta think you like. Clear tracker cookies without getting logged out. No account, no server: nothing leaves your computer.
 
 ### Description
 
@@ -122,4 +128,4 @@ Use the Chrome description above. Replace "Chrome's warning" with "Firefox's per
 
 ### Notes to reviewer
 
-No build step; the files in the zip are the source. Network: the extension makes no network requests of its own. webRequest is used only to observe request hostnames per tab (no blocking). Host access is optional and requested from the popup on first use. Test steps are the same as for Chrome above.
+No build step; the files in the zip are the source. Network: the extension makes no network requests of its own. webRequest is used only to observe request hostnames per tab (no blocking). Host access is optional and requested from the popup on first use. The scripting permission is used only when the user taps "Read Google's" or "Read Meta's": it injects one function into that ad settings page (opened in a background tab) to copy the visible list, then closes the tab. The list is stored in storage.local only. Test steps are the same as for Chrome above.

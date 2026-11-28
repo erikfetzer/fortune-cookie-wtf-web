@@ -274,14 +274,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="cols">
       <div>
         <ol>
-          <li><b>Meta:</b> open <a href="https://accountscenter.facebook.com/info_and_permissions" target="_blank" rel="noopener">Accounts Center</a>, go to Your information and permissions, then Export your information (it may say Download your information). Pick "Ads information" in JSON format, then drop the files below.</li>
-          <li><b>Google:</b> open <a href="https://myadcenter.google.com" target="_blank" rel="noopener">My Ad Center</a>, copy the topics and brands it lists, and paste them below.</li>
+          <li><b>Meta:</b> open your <a href="https://accountscenter.facebook.com/ad_preferences" target="_blank" rel="noopener">ad preferences</a> in Accounts Center. Look at the advertisers you've recently seen and "Activity from other businesses." Select the whole list, copy it and paste it below. Messy is fine; I'll strip out the buttons and dates. (Want everything? <a href="https://accountscenter.facebook.com/info_and_permissions" target="_blank" rel="noopener">Export your information</a>, pick "Ads information" as JSON and drop the files below. It can take a few hours to arrive.)</li>
+          <li><b>Google:</b> open <a href="https://myadcenter.google.com/customize" target="_blank" rel="noopener">My Ad Center</a>, select the topics and brands it lists, copy and paste them below.</li>
+          <li><b>Skip the copying:</b> the <a href="#level3">Cookie Jar extension</a> reads both pages for you while you're signed in.</li>
           <li><b>Anything else:</b> paste any list of "interests" a site says you have, one per line.</li>
         </ol>
         <label class="drop" for="files">Drop your exported files (JSON or HTML)
           <input id="files" type="file" multiple accept=".json,.html,.htm,.txt">
         </label>
-        <textarea id="paste" aria-label="Paste interests, one per line" placeholder="Paste interests here, one per line"></textarea>
+        <textarea id="paste" aria-label="Paste interests, one per line" placeholder="Paste the page here, messy is fine"></textarea>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
           <button class="btn" id="readIt" type="button">Read my ad profile</button>
           <button class="btn ghost" id="sample" type="button">Load the sample</button>
@@ -305,8 +306,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           <li><span class="ic">1</span><div><b>A live count on every page</b><span>A number on the toolbar shows how many tracking companies loaded with the page you're reading.</span></div></li>
           <li><span class="ic">2</span><div><b>Names, not just numbers</b><span>See who they are and what they do: advertising, analytics, data brokers, and the ones that record your session like a video.</span></div></li>
           <li><span class="ic">3</span><div><b>Your whole cookie jar</b><span>Every cookie in your browser, how many companies are behind them, and which one plans to stick around the longest.</span></div></li>
-          <li><span class="ic">4</span><div><b>Throw out the tracker cookies</b><span>One tap clears cookies from tracking companies. Your logins stay put.</span></div></li>
-          <li><span class="ic">5</span><div><b>Nothing leaves your computer</b><span>No account, no server, no analytics. It asks for access only when you tap "Open the jar," and tells you why Chrome's warning sounds scary.</span></div></li>
+          <li><span class="ic">4</span><div><b>What they think you like</b><span>Signed in to Google or Meta? One tap reads the ad profile they keep on you. No exports, no copying.</span></div></li>
+          <li><span class="ic">5</span><div><b>Throw out the tracker cookies</b><span>One tap clears cookies from tracking companies. Your logins stay put.</span></div></li>
+          <li><span class="ic">6</span><div><b>Nothing leaves your computer</b><span>No account, no server, no analytics. It asks for access only when you tap "Open the jar," and tells you why Chrome's warning sounds scary.</span></div></li>
         </ul>
         <p class="trust"><b>A quick word about trusting us.</b> You're about to let a website with ".wtf" in its name read every cookie in your browser. That is exactly the kind of thing this site warns you about. We promise we're the good guys, which is also exactly what the bad guys say. So don't take our word for it: this whole project, the website and the extension, is open source. Every line of code is <a href="https://github.com/erikfetzer/fortune-cookie-wtf-web" target="_blank" rel="noopener" style="color:var(--gold)">public on GitHub</a>, nothing gets sent anywhere, and you can uninstall it the second it gets weird. <a href="/privacy#cookie-jar" style="color:var(--gold)">Read the privacy policy</a>. Trust, but verify. Mostly verify.</p>
         <div class="soon">
@@ -562,7 +564,9 @@ const renderRoast=(items,isSample)=>{
   <div class="chips">${items.slice(0,60).map(i=>`<span>${esc(i)}</span>`).join('')}${items.length>60?`<span>+${items.length-60} more</span>`:''}</div>
   <ol>${sh.slice(0,5).map((x,i)=>`<li>${esc(ROASTS[i%ROASTS.length](x))}</li>`).join('')}</ol>`;
 };
-$('readIt').addEventListener('click',async()=>{const list=$('paste').value.split(/\n|,/).map(s=>s.trim()).filter(Boolean);const items=await readProfile(list);renderRoast(items,false);window.fcTrack&&fcTrack('ad_profile_read',{count:items.length,files:$('files').files.length})});
+const NOISE=/^(my ad center|customi[sz]e ads|manage privacy|privacy|ad preferences|ad topics|brands|topics|your recent ad topics|your recent brands|recent ad activity|advertisers you've seen|advertisers|accounts cent(er|re)|settings|home|help|menu|search|see all|see more|see less|show less|show more|hide|hide ads|block|unblock|remove|learn more|more|back|next|close|done|on|off|edit|manage info|personalized ads|sensitive|limit|allow|no preference|activity from other businesses|why am i seeing this ad\??|.*\d+ (interactions?|ads?|days?|weeks?|months?) ago.*|\d+.*)$/i;
+const cleanPaste=t=>t.split(t.includes('\n')?/\n/:/,/).map(s=>s.trim()).filter(s=>s.length>1&&s.length<=50&&s.split(/\s+/).length<=6&&!/[.?!:]$/.test(s)&&!/https?:|@|©/.test(s)&&!NOISE.test(s));
+$('readIt').addEventListener('click',async()=>{const list=cleanPaste($('paste').value);const items=await readProfile(list);renderRoast(items,false);window.fcTrack&&fcTrack('ad_profile_read',{count:items.length,files:$('files').files.length})});
 $('sample').addEventListener('click',()=>{$('paste').value=SAMPLE.join('\n');renderRoast(SAMPLE,true);window.fcTrack&&fcTrack('sample_profile')});
 renderRoast(SAMPLE,true);
 }

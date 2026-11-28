@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Cookie Jar by fortunecookie.wtf",
   "short_name": "Cookie Jar",
-  "version": "1.0.0",
-  "description": "See every company that left a cookie in your browser, and who's watching on the page you're on. Nothing leaves your computer.",
+  "version": "1.1.0",
+  "description": "See who left cookies in your browser, who's watching this page, and what Google and Meta think you like. Nothing leaves your device.",
   "homepage_url": "https://fortunecookie.wtf",
   "icons": {
     "16": "icons/16.png",
@@ -23,13 +23,15 @@
     "service_worker": "background.js",
     "scripts": [
       "trackers.js",
+      "adreader.js",
       "background.js"
     ]
   },
   "permissions": [
     "cookies",
     "storage",
-    "webRequest"
+    "webRequest",
+    "scripting"
   ],
   "optional_host_permissions": [
     "<all_urls>"

@@ -15,7 +15,7 @@ if t=='chrome':
     m['background']={'service_worker':'background.js'}
     m.pop('browser_specific_settings',None)
 else:
-    m['background']={'scripts':['trackers.js','background.js']}
+    m['background']={'scripts':['trackers.js','adreader.js','background.js']}
 json.dump(m,open(p,'w'),indent=2)
 PY
   (cd "$d" && zip -qr "../cookie-jar-$VERSION-$target.zip" . -x '.*')

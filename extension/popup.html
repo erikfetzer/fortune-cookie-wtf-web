@@ -38,6 +38,11 @@ section.dark{background:var(--deep)}
 footer{padding:10px 16px 14px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;background:var(--night)}
 a{color:var(--gold)}
 [hidden]{display:none!important}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.chips span{background:var(--paper);color:var(--slip);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two .btn{margin-top:8px}
+.roast{margin:8px 0 0;font-size:13px}
 .more{font-size:12.5px;color:var(--muted);padding-top:6px}
 </style>
 </head>
@@ -79,11 +84,24 @@ a{color:var(--gold)}
   </section>
 </div>
 
+<!-- works with or without the jar permission -->
+  <section id="ads">
+    <h2>What they think you like</h2>
+    <p style="margin:0">If you're signed in to Google or Meta in this browser, I can read the ad profile they show you. It opens in a background tab, I copy the list, and the tab closes.</p>
+    <div class="two">
+      <button class="btn" id="adsGoogle" type="button">Read Google's</button>
+      <button class="btn" id="adsMeta" type="button">Read Meta's</button>
+    </div>
+    <div id="adsOut" aria-live="polite"></div>
+    <p class="muted">The list is saved only in this browser. <a href="#" id="adsClear">Forget it</a></p>
+  </section>
+
 <footer>
   <span>Nothing leaves your computer. <a href="https://fortunecookie.wtf/privacy#cookie-jar" target="_blank" rel="noopener">Privacy</a> · <a href="https://github.com/erikfetzer/fortune-cookie-wtf-web" target="_blank" rel="noopener">Code</a></span>
   <a href="https://fortunecookie.wtf" target="_blank" rel="noopener">fortunecookie.wtf</a>
 </footer>
 <script src="trackers.js"></script>
+<script src="adreader.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 // and shows the number of tracking companies on the toolbar icon.
 // Nothing is sent anywhere; state lives in memory and chrome.storage.session (cleared when the browser closes).
 
-if (typeof importScripts === 'function' && !self.TRACKERS) importScripts('trackers.js');
+if (typeof importScripts === 'function' && !self.TRACKERS) importScripts('trackers.js', 'adreader.js');
 
 const tabs = {};          // tabId -> { host, site, trackers: {company: {category, count, domains:{}}}, others: {site: count} }
 const pending = new Set();
@@ -79,3 +79,10 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   chrome.storage.session.remove('tab:' + tabId).catch(() => {});
 });
 
+
+// Ad profile reads run here so they finish even if the popup closes.
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || msg.type !== 'readAds' || !self.AD_SOURCES[msg.source]) return;
+  self.readAdProfile(msg.source).then(reply, (e) => reply({ error: String(e && e.message || e) }));
+  return true;
+});
