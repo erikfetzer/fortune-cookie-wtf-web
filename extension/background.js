@@ -83,6 +83,9 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 // Ad profile reads run here so they finish even if the popup closes.
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg || msg.type !== 'readAds' || !self.AD_SOURCES[msg.source]) return;
-  self.readAdProfile(msg.source).then(reply, (e) => reply({ error: String(e && e.message || e) }));
+  chrome.storage.local.get('mode').then(({ mode }) => {
+    if (mode !== 'plus') return reply({ error: 'Google & Meta mode is off.' });
+    self.readAdProfile(msg.source).then(reply, (e) => reply({ error: String(e && e.message || e) }));
+  });
   return true;
 });

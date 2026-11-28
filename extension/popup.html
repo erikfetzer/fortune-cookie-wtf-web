@@ -43,6 +43,14 @@ a{color:var(--gold)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .two .btn{margin-top:8px}
 .roast{margin:8px 0 0;font-size:13px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.toggle b{font:400 17px/1.1 "Bagel",sans-serif}
+.toggle small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.switch{position:relative;flex:none;width:46px;height:26px;border-radius:999px;background:#ffffff33;border:0;padding:0;cursor:pointer;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--paper);transition:transform .15s}
+.switch[aria-checked=true]{background:var(--gold)}
+.switch[aria-checked=true]::after{transform:translateX(20px)}
+.switch:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
 .more{font-size:12.5px;color:var(--muted);padding-top:6px}
 </style>
 </head>
@@ -86,7 +94,9 @@ a{color:var(--gold)}
 
 <!-- works with or without the jar permission -->
   <section id="ads">
-    <h2>What they think you like</h2>
+    <label class="toggle" for="mode"><span><b>Google &amp; Meta mode</b><small id="modeSub">Off: plain cookie viewer.</small></span><button class="switch" id="mode" type="button" role="switch" aria-checked="false"></button></label>
+    <div id="adsBody" hidden>
+    <h2 style="margin-top:12px">What they think you like</h2>
     <p style="margin:0">If you're signed in to Google or Meta in this browser, I can read the ad profile they show you. It opens in a background tab, I copy the list, and the tab closes.</p>
     <div class="two">
       <button class="btn" id="adsGoogle" type="button">Read Google's</button>
@@ -94,6 +104,7 @@ a{color:var(--gold)}
     </div>
     <div id="adsOut" aria-live="polite"></div>
     <p class="muted">The list is saved only in this browser. <a href="#" id="adsClear">Forget it</a></p>
+    </div>
   </section>
 
 <footer>

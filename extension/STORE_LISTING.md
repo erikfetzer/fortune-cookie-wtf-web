@@ -47,8 +47,8 @@ A number on the toolbar shows how many tracking companies loaded with the page y
 YOUR WHOLE COOKIE JAR
 See every cookie in your browser, how many companies are behind them, and which one plans to stick around the longest.
 
-WHAT THEY THINK YOU LIKE
-If you're signed in to Google or Meta, one tap reads the ad profile they show you (Google's My Ad Center topics and brands, Meta's ad preferences) and lists it in the popup, with a little commentary. The page opens in a background tab, Cookie Jar copies the list and closes the tab. The list is saved only in your browser, and "Forget it" erases it.
+WHAT THEY THINK YOU LIKE (OPTIONAL)
+Cookie Jar starts as a plain cookie viewer. Flip on Google & Meta mode and, if you're signed in to Google or Meta, one tap reads the ad profile they show you (Google's My Ad Center topics and brands, Meta's ad preferences) and lists it in the popup, with a little commentary. The page opens in a background tab, Cookie Jar copies the list and closes the tab. The list is saved only in your browser, and "Forget it" erases it. Flip the switch back off and the saved list and site access are removed.
 
 THROW OUT THE TRACKER COOKIES
 One tap (and a second to confirm) clears cookies from known tracking companies. It skips sites you sign into, so you stay logged in. Fair warning: they come back the next time you browse. They always come back.
@@ -106,7 +106,7 @@ Certify all three:
 3. The toolbar badge shows the number of tracking companies; the popup lists them.
 4. "Your whole cookie jar" summarizes all cookies. **Throw out tracker cookies** asks for a second tap, then removes only tracker cookies.
 
-No account or login is needed for the above. To test the ad profile reader, sign in to a Google or Facebook account in the browser, then tap **Read Google's** or **Read Meta's** in the popup and allow access to that one site. A background tab opens and closes, and the list appears in the popup.
+No account or login is needed for the above. To test the ad profile reader, sign in to a Google or Facebook account in the browser, then turn on **Google & Meta mode** in the popup, tap **Read Google's** or **Read Meta's** in the popup and allow access to that one site. A background tab opens and closes, and the list appears in the popup.
 
 ---
 

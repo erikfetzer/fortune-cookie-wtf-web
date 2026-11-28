@@ -9,7 +9,7 @@ Nothing leaves the browser. There is no server and no analytics.
 - **Toolbar badge:** number of tracking companies on the current page
 - **On this page:** companies by name and category (advertising, analytics, session recording, data broker, social), plus a count of other outside domains
 - **Your whole cookie jar:** total cookies, sites and tracking companies, top companies by cookie count, and the longest-lasting tracker cookie
-- **What they think you like:** with the user signed in, reads Google's My Ad Center and Meta's ad preferences in a background tab (`adreader.js`) and lists the topics and advertisers. Saved in `storage.local` until "Forget it"
+- **Google & Meta mode (off by default):** a switch in the popup. With it on and the user signed in, reads Google's My Ad Center and Meta's ad preferences in a background tab (`adreader.js`) and lists the topics and advertisers. Saved in `storage.local` until "Forget it"
 - **Throw out tracker cookies:** removes cookies from known tracking domains with a confirm step. Skips domains that are also apps people sign into (`NO_CLEAN` in `trackers.js`), so nobody gets logged out
 
 ## Permissions

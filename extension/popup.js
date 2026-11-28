@@ -155,7 +155,25 @@
     loadAds();
   }
 
+  // Google & Meta mode. Off means a plain cookie viewer: the ad reader is hidden and refused.
+  async function setMode(on, fromUser) {
+    $('mode').setAttribute('aria-checked', String(on));
+    $('adsBody').hidden = !on;
+    $('modeSub').textContent = on ? 'On: also reads your Google and Meta ad profiles when you ask.' : 'Off: plain cookie viewer.';
+    if (!fromUser) return;
+    await chrome.storage.local.set({ mode: on ? 'plus' : 'plain' });
+    if (!on) {
+      // Going back to plain: erase saved profiles and give back the two ad-page permissions.
+      await chrome.storage.local.remove(['ads:google', 'ads:meta']);
+      const origins = Object.values(self.AD_SOURCES).flatMap((s) => s.origins);
+      await chrome.permissions.remove({ origins }).catch(() => {});
+      loadAds();
+    }
+  }
+
   async function start() {
+    const { mode } = await chrome.storage.local.get('mode').catch(() => ({}));
+    setMode(mode === 'plus', false);
     const has = await chrome.permissions.contains(ALL);
     $('intro').hidden = has;
     $('main').hidden = !has;
@@ -171,6 +189,7 @@
     try { if (await chrome.permissions.request(ALL)) start(); } catch (e) {}
   });
   $('clean').addEventListener('click', clean);
+  $('mode').addEventListener('click', (e) => { e.preventDefault(); setMode($('mode').getAttribute('aria-checked') !== 'true', true); });
   $('adsGoogle').addEventListener('click', (e) => readAds('google', e.currentTarget));
   $('adsMeta').addEventListener('click', (e) => readAds('meta', e.currentTarget));
   $('adsClear').addEventListener('click', async (e) => { e.preventDefault(); await chrome.storage.local.remove(['ads:google', 'ads:meta']); loadAds(); });
