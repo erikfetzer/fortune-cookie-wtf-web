@@ -91,6 +91,8 @@ Chrome asks for disclosure even when data is only processed locally. Check:
 
 - **Web history**: the extension observes which domains each open tab contacts, to count trackers. Processed locally, kept in session storage, never transmitted.
 - **Authentication information**: cookies can contain sign-in sessions. The extension lists cookie names, domains and expiry dates and can delete tracker cookies on request; it doesn't read, store or transmit cookie values.
+- **User activity**: webRequest observes (never blocks) the hostnames each tab contacts, which Chrome's examples call network monitoring. Processed locally, never transmitted.
+- **Website content**: in Google & Meta mode, copies the visible list of ad topics and advertisers from the user's own ad settings page, on request. Stored locally, never transmitted.
 
 Leave every other type unchecked.
 
