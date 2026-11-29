@@ -1,31 +1,30 @@
 /*
- * Adds a small "Copy" button after every email link, for browsers that have no
+ * Adds a small, faint copy icon after every email link, for browsers that have no
  * mail app set up (where tapping a mailto: link does nothing). The link itself
- * still works as before.
+ * still works as before. After copying, the icon turns into a check for a moment.
  *
  * Options on the <script> tag:
- *   data-label="Copy"         button text after a link that shows the address
- *   data-label-email="Copy email"  button text after a link that doesn't (e.g. "Contact")
- *   data-done="Copied"        text shown for a moment after copying
- *   data-select="a[...]"      which links get a button (default: every mailto link)
+ *   data-select="a[...]"      which links get an icon (default: every mailto link)
  * A link inside [data-no-copy] is skipped. Style it with .copy-email / .copy-email.done.
- * A page may put its own <button class="copy-email"> right after a link; it is used as is.
+ * A page may put its own empty <button class="copy-email"> right after a link (for layout);
+ * it gets the icon too.
  */
 (function () {
   var s = document.currentScript || {};
   var d = s.dataset || {};
-  var LABEL = d.label || 'Copy';
-  var LABEL_EMAIL = d.labelEmail || 'Copy email';
-  var DONE = d.done || 'Copied';
+  var SVG = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
+  var ICON = SVG + '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  var CHECK = SVG + '<path d="M20 6 9 17l-5-5"/></svg>';
   var SELECT = d.select || 'a[href^="mailto:"], a[href^="MAILTO:"]';
 
   var css = document.createElement('style');
   css.textContent =
-    ':where(.copy-email){font:inherit;font-size:.72em;line-height:1.3;letter-spacing:.02em;' +
-    'margin:0 0 0 .5em;padding:.15em .6em;border:1px solid currentColor;border-radius:999px;' +
-    'background:transparent;color:inherit;opacity:.7;cursor:pointer;vertical-align:middle;white-space:nowrap}' +
-    ':where(.copy-email):hover,:where(.copy-email):focus-visible{opacity:1}' +
-    ':where(.copy-email.done){opacity:1}';
+    ':where(.copy-email){display:inline-flex;align-items:center;justify-content:center;margin:0 0 0 .3em;padding:.15em;' +
+    'border:0;border-radius:4px;background:none;color:inherit;font:inherit;line-height:1;opacity:.4;cursor:pointer;' +
+    'vertical-align:-.15em;transition:opacity .15s}' +
+    ':where(.copy-email) svg{width:.95em;height:.95em;display:block}' +
+    ':where(.copy-email):hover,:where(.copy-email):focus-visible,:where(.copy-email.done){opacity:.9}';
   document.head.appendChild(css);
 
   function address(a) {
@@ -67,22 +66,23 @@
       b = document.createElement('button');
       b.type = 'button';
       b.className = 'copy-email';
-      b.textContent = a.textContent.indexOf('@') >= 0 ? LABEL : LABEL_EMAIL;
     }
-    var label = b.textContent;
-    b.title = 'Copy ' + email;
+    b.innerHTML = ICON;
+    b.title = 'Copy email address';
     b.setAttribute('aria-label', 'Copy email address ' + email);
     b.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
       copy(email).then(function () {
-        b.textContent = DONE;
+        b.innerHTML = CHECK;
+        b.title = 'Copied';
         b.classList.add('done');
-      }, function () {
-        b.textContent = email;
-      }).then(function () {
         clearTimeout(b._t);
-        b._t = setTimeout(function () { b.textContent = label; b.classList.remove('done'); }, 1800);
+        b._t = setTimeout(function () { b.innerHTML = ICON; b.title = 'Copy email address'; b.classList.remove('done'); }, 1600);
+      }, function () {
+        // Clipboard blocked: show the address so it can be copied by hand.
+        b.title = email;
+        window.prompt('Email address', email);
       });
     });
     if (!own) a.insertAdjacentElement('afterend', b);
