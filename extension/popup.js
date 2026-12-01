@@ -47,7 +47,11 @@
     if (cos.length > 12) more.push(`+${cos.length - 12} more tracking companies`);
     if (others) more.push(`${plural(others, 'other outside domain')} (CDNs, fonts, widgets, unknowns)`);
     $('pageMore').textContent = more.join('. ');
-    if (!cos.length) {
+    if (!cos.length && navigator.brave) {
+      // Brave's Shields block known trackers before extensions ever see the request.
+      $('fortune').textContent = 'Brave got here first.';
+      $('fortuneSub').textContent = `Shields blocked the trackers before I could count them${others ? `. ${plural(others, 'outside domain')} still loaded` : ''}. Try a browser without blockers to see what you're missing.`;
+    } else if (!cos.length) {
       $('fortune').textContent = 'This page is keeping to itself. Rare. Enjoy it.';
       $('fortuneSub').textContent = others ? `It still called ${plural(others, 'outside domain')}, but none I know as trackers.` : 'No outside requests at all.';
     } else {
@@ -85,7 +89,7 @@
     if (longest) {
       const yr = new Date(longest.exp * 1000).getFullYear();
       $('longest').textContent = `The longest-lasting tracker cookie is from ${longest.company}. It's set to stick around until ${yr}.`;
-    } else $('longest').textContent = '';
+    } else $('longest').textContent = navigator.brave ? 'No tracker cookies. Brave keeps most of them from being set at all.' : '';
     const btn = $('clean');
     armed = false;
     btn.disabled = !cleanable.length;
