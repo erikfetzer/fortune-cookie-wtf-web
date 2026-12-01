@@ -30,8 +30,11 @@
     }
     const host = new URL(url).hostname.replace(/^www\./, '');
     $('pageTitle').textContent = 'On ' + host;
-    const got = await chrome.storage.session.get('tab:' + tab.id).catch(() => ({}));
-    const t = got['tab:' + tab.id];
+    let t = await chrome.runtime.sendMessage({ type: 'tabData', tabId: tab.id }).catch(() => null);
+    if (!t) {
+      const got = await chrome.storage.session.get('tab:' + tab.id).catch(() => ({}));
+      t = got['tab:' + tab.id];
+    }
     if (!t) {
       $('fortune').textContent = 'I wasn’t watching when this page loaded.';
       $('fortuneSub').textContent = 'Reload the page, then open the jar again.';

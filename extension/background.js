@@ -23,7 +23,7 @@ function save(tabId) {
     const out = {};
     for (const id of pending) if (tabs[id]) out['tab:' + id] = tabs[id];
     pending.clear();
-    chrome.storage.session.set(out).catch(() => {});
+    chrome.storage.session.set(out).catch((e) => console.warn('Cookie Jar: could not save tab state', e));
   }, 400);
 }
 
@@ -56,6 +56,7 @@ chrome.webRequest.onBeforeRequest.addListener(
         const ih = hostOf(d.initiator || d.documentUrl || '');
         if (!ih) return;
         t = tabs[id] = { host: ih, site: self.siteOf(ih), trackers: {}, others: {}, partial: true };
+        save(id);
       }
       const site = self.siteOf(host);
       if (site === t.site) return;
@@ -79,6 +80,15 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   chrome.storage.session.remove('tab:' + tabId).catch(() => {});
 });
 
+
+// The popup asks for a tab's data here first. The in-memory copy is always current,
+// even when a storage write was dropped (seen in Brave), so the popup never misses a page.
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || msg.type !== 'tabData') return;
+  const send = () => reply(tabs[String(msg.tabId)] || null);
+  if (loaded) send(); else ready.then(send);
+  return true;
+});
 
 // Ad profile reads run here so they finish even if the popup closes.
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
