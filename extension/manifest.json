@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Cookie Jar by FortuneCookie",
   "short_name": "Cookie Jar",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "See who left cookies in your browser, who's watching this page, and what Google and Meta think you like. Nothing leaves your device.",
   "homepage_url": "https://fortunecookie.wtf",
   "icons": {
