@@ -4,8 +4,8 @@ Everything to paste into the Chrome Web Store and Firefox Add-ons (AMO) forms. B
 
 | | |
 |---|---|
-| Name | Cookie Jar by fortunecookie.wtf |
-| Version | 1.1.0 |
+| Name | Cookie Jar by FortuneCookie |
+| Version | 1.1.1 |
 | Homepage | https://fortunecookie.wtf |
 | Privacy policy | https://fortunecookie.wtf/privacy#cookie-jar |
 | Support | https://github.com/erikfetzer/fortune-cookie-wtf-web/issues |
@@ -21,6 +21,7 @@ Everything to paste into the Chrome Web Store and Firefox Add-ons (AMO) forms. B
 | `screenshot-1-this-page.png` | Screenshot 1 (1280×800) |
 | `screenshot-2-cookie-jar.png` | Screenshot 2 (1280×800) |
 | `screenshot-3-trust.png` | Screenshot 3 (1280×800) |
+| `screenshot-4-google-meta.png` | Screenshot 4 (1280×800): Google & Meta mode, sample data |
 | `promo-small-440x280.png` | Chrome small promo tile |
 | `promo-marquee-1400x560.png` | Chrome marquee promo tile (optional) |
 
@@ -114,7 +115,7 @@ No account or login is needed for the above. To test the ad profile reader, sign
 
 ## Firefox Add-ons (AMO)
 
-Upload `dist/cookie-jar-1.1.0-firefox.zip`. The code isn't minified or bundled, so no separate source upload is needed.
+Upload `dist/cookie-jar-1.1.1-firefox.zip`. The code isn't minified or bundled, so no separate source upload is needed.
 
 **Categories:** Privacy & Security
 **License:** MIT License
