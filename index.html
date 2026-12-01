@@ -88,7 +88,7 @@ p{margin:0 0 12px}
 .cracked + .after{display:flex}
 .btn{font:700 16px "Work Sans",sans-serif;min-height:44px;padding:10px 22px;border-radius:999px;border:2px solid var(--gold);background:var(--gold);color:var(--night);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .btn.ghost{background:transparent;color:var(--ink)}
-.btn[hidden]{display:none}
+.btn[hidden],.pill[hidden]{display:none}
 .btn:hover{filter:brightness(1.08)}
 .btn:focus-visible,.slipcard:focus-visible,textarea:focus-visible,#cookie:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
 #cookie{cursor:pointer}
@@ -313,9 +313,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         </ul>
         <p class="trust"><b>A quick word about trusting us.</b> You're about to let a website with ".wtf" in its name read every cookie in your browser. That is exactly the kind of thing this site warns you about. We promise we're the good guys, which is also exactly what the bad guys say. So don't take our word for it: this whole project, the website and the extension, is open source. Every line of code is <a href="https://github.com/erikfetzer/fortune-cookie-wtf-web" target="_blank" rel="noopener" style="color:var(--gold)">public on GitHub</a>, nothing gets sent anywhere, and you can uninstall it the second it gets weird. <a href="/privacy#cookie-jar" style="color:var(--gold)">Read the privacy policy</a>. Trust, but verify. Mostly verify.</p>
         <div class="soon">
+          <a class="btn" id="getChrome" href="https://chromewebstore.google.com/detail/cookie-jar-by-fortunecook/lledlkpabcobpcmpjanchkcbekieopae" target="_blank" rel="noopener">Add to Chrome</a>
           <a class="btn" id="getFirefox" href="https://addons.mozilla.org/en-US/firefox/addon/cookie-jar-by-fortunecookie/" target="_blank" rel="noopener" hidden>Add to Firefox</a>
-          <span class="btn" id="soonBtn" aria-disabled="true">Coming soon to Chrome and Firefox</span>
-          <span class="pill" id="soonPill">In review now</span>
+          <span class="btn ghost" id="soonBtn" aria-disabled="true">Coming soon to Firefox</span>
+          <span class="pill" id="soonPill">Firefox in review</span>
         </div>
       </div>
       <div>
@@ -547,8 +548,8 @@ setInterval(()=>{
 fetch('https://addons.mozilla.org/api/v5/addons/addon/cookie-jar-by-fortunecookie/').then(r=>r.ok?r.json():null).then(a=>{
   if(!a||a.status!=='public')return;
   $('getFirefox').hidden=false;
-  $('soonBtn').textContent='Coming soon to Chrome';
-  $('soonBtn').classList.add('ghost');
+  $('soonBtn').hidden=true;
+  $('soonPill').hidden=true;
 }).catch(()=>{});
 
 /* level 2 */
